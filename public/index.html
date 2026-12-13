@@ -17,11 +17,26 @@
       <div id="rooms" class="grid">Chargement...</div>
     </section>
     <section>
+      <h2 id="reservation-form-title">Reserver une salle</h2>
+      <form id="reservation-form" class="reservation-form">
+        <label>Salle <select name="roomId" required></select></label>
+        <label>Titre <input type="text" name="title" required></label>
+        <label>Date <input type="date" name="date" required></label>
+        <label>Debut <input type="time" name="start" required></label>
+        <label>Fin <input type="time" name="end" required></label>
+        <label>Contact <input type="email" name="contact" required></label>
+        <button type="submit">Enregistrer</button>
+        <button type="reset" id="reservation-edit-cancel" hidden>Abandonner la modification</button>
+      </form>
+      <p id="reservation-message" role="status"></p>
+    </section>
+    <section>
       <h2>Reservations existantes</h2>
       <div id="reservations">Chargement...</div>
     </section>
   </main>
   <footer>Projet pedagogique - Version initiale</footer>
   <script src="/app.js"></script>
+  <script src="/reservations.js"></script>
 </body>
 </html>
