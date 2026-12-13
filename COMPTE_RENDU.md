@@ -61,7 +61,7 @@ L'écriture passe par un fichier temporaire, renommé ensuite. Une coupure penda
 
 ### Recherche de disponibilités
 
-<!-- PARTIE B : choix techniques de la recherche de disponibilités -->
+On entre une date, des horaires et, si on veut, un nombre de personnes. Le site affiche les salles libres, en commençant par la plus petite, pour éviter de prendre une salle de 30 places quand on est 5. Si la demande est mal remplie, par exemple une heure de fin avant l'heure de début, un message d'erreur s'affiche. Le code est dans `src/availability.js`. Pour savoir si deux créneaux se chevauchent, on utilise la même fonction que pour les réservations, `overlaps`.
 
 ### Tests
 
@@ -69,7 +69,9 @@ L'écriture passe par un fichier temporaire, renommé ensuite. Une coupure penda
 
 ## 3. Intégration continue
 
-<!-- PARTIE B : fonctionnement du workflow, lien du run en échec, lien du run réussi -->
+À chaque Pull Request, GitHub vérifie que le code n'a pas d'erreur de syntaxe, lance les tests, puis démarre le site pour voir s'il répond. Il refait la même chose quand on merge dans `main`.
+
+Pour montrer que ça marche, on a cassé le code exprès en remplaçant un `<` par `<=` dans `overlaps`. Deux tests ont planté et [la CI est passée au rouge](https://github.com/madou752/plateforme-reservation-salles/actions/runs/49113474121). On a annulé l'erreur et [elle est repassée au vert](https://github.com/madou752/plateforme-reservation-salles/actions/runs/49113558544).
 
 ## 4. Protection de `main`
 
@@ -132,7 +134,13 @@ Nous avions prévu de lancer les tests avec `node --test tests/`. Cette commande
 
 La Pull Request #2 a été intégrée alors qu'il restait un commit à pousser, et il a fallu en ouvrir une autre, la #4. Il aurait fallu laisser la Pull Request en brouillon tant qu'elle n'était pas complète.
 
-<!-- PARTIE B : difficultés rencontrées -->
+La recherche avait besoin du nouveau code du serveur, qui n'était pas encore dans `main`. On a donc commencé en local à partir de la branche de Mehdi, puis on s'est mis à jour après son merge.
+
+Au tout début, la CI était verte alors qu'il n'y avait aucun test. Elle ne prouvait donc pas grand-chose.
+
+### Utilisation de l'IA
+
+Pour le rôle B, on a utilisé Claude pour écrire le code, les tests et une première version de ces parties. Il a aussi aidé à vérifier les Pull Requests de Mehdi.
 
 ## 8. Questions d'analyse
 
