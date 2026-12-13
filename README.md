@@ -22,6 +22,9 @@ Ouvrir ensuite http://localhost:3000
 - GET /api/health
 - GET /api/rooms
 - GET /api/reservations
+- GET /api/availability?date=AAAA-MM-JJ&start=HH:MM&end=HH:MM&capacity=N :
+  salles libres sur le creneau, de la plus petite a la plus grande.
+  `capacity` est facultatif. Renvoie 400 si un parametre est invalide.
 
 ## Donnees
 
