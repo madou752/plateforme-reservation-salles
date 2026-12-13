@@ -86,6 +86,19 @@ L'écriture passe par un fichier temporaire, renommé ensuite. Une coupure penda
 
 ### Vérification
 
+Après avoir activé les règles, nous avons essayé de pousser un commit vide directement sur `main`, avec le compte propriétaire du dépôt. GitHub a refusé :
+
+```text
+remote: error: GH006: Protected branch update failed for refs/heads/main.
+remote:
+remote: - Changes must be made through a pull request.
+remote:
+remote: - Required status check "tests" is expected.
+To https://github.com/madou752/plateforme-reservation-salles.git
+ ! [remote rejected] HEAD -> main (protected branch hook declined)
+error: failed to push some refs to 'https://github.com/madou752/plateforme-reservation-salles.git'
+```
+
 Voici les réglages actifs, lus avec la commande `gh api repos/madou752/plateforme-reservation-salles/branches/main/protection` (seuls les champs utiles sont gardés) :
 
 ```json
