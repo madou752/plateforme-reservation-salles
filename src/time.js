@@ -20,7 +20,7 @@ function toMinutes(time) {
 }
 
 function overlaps(startA, endA, startB, endB) {
-  return toMinutes(startA) < toMinutes(endB) && toMinutes(startB) < toMinutes(endA);
+  return toMinutes(startA) <= toMinutes(endB) && toMinutes(startB) < toMinutes(endA);
 }
 
 module.exports = { isValidDate, isValidTime, toMinutes, overlaps };
