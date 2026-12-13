@@ -1,6 +1,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const { findAvailableRooms, InvalidSearchError } = require("./availability");
 const { readJson } = require("./storage");
 
 const BASE_URL = "http://localhost";
@@ -40,6 +41,34 @@ function serveFile(res, file) {
   res.end(fs.readFileSync(file));
 }
 
+function parseCapacity(value) {
+  if (value === null || value === "") {
+    return undefined;
+  }
+  return /^\d+$/.test(value) ? Number(value) : NaN;
+}
+
+function searchAvailability(res, dataDir, params) {
+  try {
+    const rooms = findAvailableRooms(
+      readJson(dataDir, "rooms.json"),
+      readJson(dataDir, "reservations.json"),
+      {
+        date: params.get("date"),
+        start: params.get("start"),
+        end: params.get("end"),
+        capacity: parseCapacity(params.get("capacity"))
+      }
+    );
+    return sendJson(res, 200, rooms);
+  } catch (error) {
+    if (error instanceof InvalidSearchError) {
+      return sendJson(res, 400, { error: error.message });
+    }
+    throw error;
+  }
+}
+
 function createApp({ dataDir }) {
   return http.createServer(function(req, res) {
     if (!URL.canParse(req.url, BASE_URL)) {
@@ -57,6 +86,10 @@ function createApp({ dataDir }) {
 
     if (req.method === "GET" && url.pathname === "/api/reservations") {
       return sendJson(res, 200, readJson(dataDir, "reservations.json"));
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/availability") {
+      return searchAvailability(res, dataDir, url.searchParams);
     }
 
     if (url.pathname.startsWith("/api/reservations")) {
