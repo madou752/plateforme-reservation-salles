@@ -1,9 +1,18 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
-const { readJson } = require("./storage");
+const { json } = require("node:stream/consumers");
+const {
+  ReservationError,
+  ValidationError,
+  findReservation,
+  createReservation,
+  updateReservation
+} = require("./reservations");
+const { readJson, writeJson } = require("./storage");
 
 const BASE_URL = "http://localhost";
+const RESERVATION_PATH = /^\/api\/reservations\/(\d+)$/;
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -40,8 +49,59 @@ function serveFile(res, file) {
   res.end(fs.readFileSync(file));
 }
 
+async function readJsonBody(req) {
+  try {
+    return await json(req);
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      throw new ValidationError("Le corps de la requete doit etre un JSON valide.");
+    }
+    throw error;
+  }
+}
+
+async function postReservation(req, res, dataDir) {
+  const input = await readJsonBody(req);
+  const reservations = readJson(dataDir, "reservations.json");
+  const created = createReservation(readJson(dataDir, "rooms.json"), reservations, input);
+  writeJson(dataDir, "reservations.json", [...reservations, created]);
+  return sendJson(res, 201, created);
+}
+
+function getReservation(res, dataDir, id) {
+  return sendJson(res, 200, findReservation(readJson(dataDir, "reservations.json"), id));
+}
+
+async function putReservation(req, res, dataDir, id) {
+  const input = await readJsonBody(req);
+  const reservations = readJson(dataDir, "reservations.json");
+  const updated = updateReservation(readJson(dataDir, "rooms.json"), reservations, id, input);
+  writeJson(dataDir, "reservations.json", reservations.map(function(reservation) {
+    return reservation.id === id ? updated : reservation;
+  }));
+  return sendJson(res, 200, updated);
+}
+
+function deleteReservation(res, dataDir, id) {
+  const reservations = readJson(dataDir, "reservations.json");
+  const deleted = findReservation(reservations, id);
+  writeJson(dataDir, "reservations.json", reservations.filter(function(reservation) {
+    return reservation !== deleted;
+  }));
+  res.writeHead(204);
+  res.end();
+}
+
+function sendError(res, error) {
+  if (error instanceof ReservationError) {
+    return sendJson(res, error.status, { error: error.message });
+  }
+  console.error(error);
+  return sendJson(res, 500, { error: "Erreur interne du serveur" });
+}
+
 function createApp({ dataDir }) {
-  return http.createServer(function(req, res) {
+  async function handleRequest(req, res) {
     if (!URL.canParse(req.url, BASE_URL)) {
       return sendJson(res, 400, { error: "URL invalide" });
     }
@@ -59,11 +119,19 @@ function createApp({ dataDir }) {
       return sendJson(res, 200, readJson(dataDir, "reservations.json"));
     }
 
-    if (url.pathname.startsWith("/api/reservations")) {
-      return sendJson(res, 501, {
-        error: "Fonctionnalite non implementee",
-        message: "La gestion des reservations reste a developper."
-      });
+    if (req.method === "POST" && url.pathname === "/api/reservations") {
+      return postReservation(req, res, dataDir);
+    }
+
+    const reservationId = Number(url.pathname.match(RESERVATION_PATH)?.[1]);
+    if (req.method === "GET" && reservationId) {
+      return getReservation(res, dataDir, reservationId);
+    }
+    if (req.method === "PUT" && reservationId) {
+      return putReservation(req, res, dataDir, reservationId);
+    }
+    if (req.method === "DELETE" && reservationId) {
+      return deleteReservation(res, dataDir, reservationId);
     }
 
     const publicFile = req.method === "GET" ? findPublicFile(url.pathname) : null;
@@ -72,6 +140,10 @@ function createApp({ dataDir }) {
     }
 
     return sendJson(res, 404, { error: "Route inconnue" });
+  }
+
+  return http.createServer(function(req, res) {
+    handleRequest(req, res).catch(function(error) { sendError(res, error); });
   });
 }
 
