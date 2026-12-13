@@ -17,8 +17,20 @@
       <div id="rooms" class="grid">Chargement...</div>
     </section>
     <section>
+      <h2>Rechercher une salle disponible</h2>
+      <form id="availability-form" class="search-form">
+        <label>Date <input type="date" name="date" required></label>
+        <label>Debut <input type="time" name="start" required></label>
+        <label>Fin <input type="time" name="end" required></label>
+        <label>Capacite minimale <input type="number" name="capacity" min="1" step="1"></label>
+        <button type="submit">Rechercher</button>
+      </form>
+      <p id="availability-message" role="status"></p>
+      <div id="availability-results" class="grid"></div>
+    </section>
+    <section>
       <h2 id="reservation-form-title">Reserver une salle</h2>
-      <form id="reservation-form" class="reservation-form">
+      <form id="reservation-form" class="search-form">
         <label>Salle <select name="roomId" required></select></label>
         <label>Titre <input type="text" name="title" required></label>
         <label>Date <input type="date" name="date" required></label>
@@ -37,6 +49,7 @@
   </main>
   <footer>Projet pedagogique - Version initiale</footer>
   <script src="/app.js"></script>
+  <script src="/availability.js"></script>
   <script src="/reservations.js"></script>
 </body>
 </html>

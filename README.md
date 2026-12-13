@@ -26,6 +26,9 @@ Ouvrir ensuite http://localhost:3000
 - POST /api/reservations : cree une reservation (201).
 - PUT /api/reservations/:id : remplace une reservation (200).
 - DELETE /api/reservations/:id : annule une reservation (204).
+- GET /api/availability?date=AAAA-MM-JJ&start=HH:MM&end=HH:MM&capacity=N :
+  salles libres sur le creneau, de la plus petite a la plus grande.
+  `capacity` est facultatif. Renvoie 400 si un parametre est invalide.
 
 Corps JSON attendu par POST et PUT, tous les champs sont obligatoires :
 
