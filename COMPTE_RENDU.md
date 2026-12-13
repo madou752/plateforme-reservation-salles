@@ -5,6 +5,8 @@ Projet « Versionnage & Intégration continue », réalisé en binôme :
 - **Rôle A** (`Mehdi Hammadou`) : refonte du socle, gestion des réservations, release.
 - **Rôle B** (`Celestin Petit`) : intégration continue, recherche de disponibilités.
 
+Plusieurs élèves ne continuent pas la formation, ce qui a compliqué la constitution des binômes. Mehdi a donc dû se mettre avec Célestin, qui avait déjà un binôme. Célestin a rendu un projet séparé avec son autre binôme.
+
 Dépôt : https://github.com/madou752/plateforme-reservation-salles
 
 ## 1. Organisation
